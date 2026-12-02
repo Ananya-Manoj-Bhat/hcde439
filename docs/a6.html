@@ -30,79 +30,99 @@ The red LED is connected to D11 through a 220 Ω resistor, which limits the curr
     <img src="10000.png"/>
     <p>I selected a 10 kΩ resistor to create a voltage divider with the photoresistor. Assuming a photoresistor resistance of 10 kΩ under intermediate lighting conditions, I aimed for an output voltage of 2.5 V, which corresponds to an analog reading of approximately 512. This allows the sensor readings to increase or decrease as the surrounding light intensity changes. During testing, I observed readings of approximately 650 when the photoresistor was uncovered and 180 when it was covered, confirming that the selected resistor provided a sufficient range to distinguish between light and dark conditions.</p>
     <br><p>I used a 1MΩ resistor between Arduino digital pins D2 and D4 to create the capacitive sensing circuit. The connected coins act as the touch electrode. I chose a 1MΩ resistor because the lecture recommends this value for capacitive touch sensing. Its high resistance allows the sensor to detect small changes in capacitance when a person touches the coins.The resistor provides enough sensitivity to detect direct touch without making the sensor overly sensitive. Higher resistance values, such as 10MΩ or 40MΩ, can detect touch from farther away, but may also make the sensor more sensitive and slower to respond.</p>
-    <p><h2>Code for the Circuit</h2></p>
-    <p><br>
-// Include the library for capacitive touch sensing<br>
-#include <CapacitiveSensor.h><br>
-<br>
-// Set D4 as the sending pin and D2 as the receiving pin<br>
-CapacitiveSensor touchSensor = CapacitiveSensor(4, 2);<br>
-<br>
-// Assign analog pin A0 to the photoresistor<br>
-const int photoPin = A0;<br>
-<br>
-// Assign digital pin 11 to the red LED<br>
-const int ledPin = 11;<br>
-<br>
-// Set up the Arduino<br>
-void setup() {<br>
-<br>
-  // Start serial communication at 9600 bits per second<br>
-  Serial.begin(9600);<br>
-<br>
-  // Configure the LED pin as an output<br>
-  pinMode(ledPin, OUTPUT);<br>
-<br>
-  // Keep the LED off initially<br>
-  digitalWrite(ledPin, LOW);<br>
-<br>
-  // Disable automatic recalibration of the touch sensor<br>
-  touchSensor.set_CS_AutocaL_Millis(0xFFFFFFFF);<br>
-}<br>
-<br><br>
-// Continuously read sensors and receive commands<br>
-void loop() {<br>
-<br>
-  // Read the photoresistor value between 0 and 1023<br>
-  int lightValue = analogRead(photoPin);<br>
-<br>
-  // Measure capacitive touch using 30 samples<br>
-  long touchValue = touchSensor.capacitiveSensor(30);<br>
-<br>
-  // Send the photoresistor reading<br>
-  Serial.print(lightValue);<br>
-<br>
-  // Separate the two sensor readings with a comma<br>
-  Serial.print(",");<br>
-<br>
-  // Send the touch reading and end the line<br>
-  Serial.println(touchValue);<br>
-<br>
-  // Check whether the webpage has sent any data<br>
-  while (Serial.available() > 0) {<br>
-<br>
-    // Read the incoming character<br>
-    char command = Serial.read();<br>
-<br>
-    // Check whether the webpage sent the character 1<br>
-    if (command == '1') {<br>
-<br>
-      // Turn on the red LED<br>
-      digitalWrite(ledPin, HIGH);<br>
-    }<br>
-<br>
-    // Check whether the webpage sent the character 0<br>
-    else if (command == '0') {<br>
-<br>
-      // Turn off the red LED<br>
-      digitalWrite(ledPin, LOW);<br>
-    }<br>
-  }<br>
-<br>
-  // Wait 50 milliseconds before taking another reading<br>
-  delay(50);<br>
-}<br>
-</p><br>
+    
+<h2>Code for the Circuit</h2>
+
+<p>The Arduino reads values from the photoresistor and 
+capacitive touch sensor and sends them to the p5.js 
+webpage through serial communication. It also receives 
+commands from the webpage to turn the red LED on or off.</p>
+
+<pre><code>
+// Include the library for capacitive touch sensing
+#include &lt;CapacitiveSensor.h&gt;
+
+// Set D4 as the sending pin and D2 as the receiving pin
+CapacitiveSensor touchSensor = CapacitiveSensor(4, 2);
+
+// Assign analog pin A0 to the photoresistor
+const int photoPin = A0;
+
+// Assign digital pin 11 to the red LED
+const int ledPin = 11;
+
+// Set up the Arduino
+void setup() {
+
+  // Start serial communication at 9600 bits per second
+  Serial.begin(9600);
+
+  // Configure the LED pin as an output
+  pinMode(ledPin, OUTPUT);
+
+  // Keep the LED off initially
+  digitalWrite(ledPin, LOW);
+
+  // Disable automatic recalibration of the touch sensor
+  touchSensor.set_CS_AutocaL_Millis(0xFFFFFFFF);
+}
+
+// Continuously read sensors and receive commands
+void loop() {
+
+  // Read the photoresistor value between 0 and 1023
+  int lightValue = analogRead(photoPin);
+
+  // Measure capacitive touch using 30 samples
+  long touchValue = touchSensor.capacitiveSensor(30);
+
+  // Send the photoresistor reading
+  Serial.print(lightValue);
+
+  // Separate the two sensor readings with a comma
+  Serial.print(",");
+
+  // Send the touch reading and end the line
+  Serial.println(touchValue);
+
+  // Check whether the webpage has sent any data
+  while (Serial.available() &gt; 0) {
+
+    // Read the incoming character
+    char command = Serial.read();
+
+    // Check whether the webpage sent the character 1
+    if (command == '1') {
+
+      // Turn on the red LED
+      digitalWrite(ledPin, HIGH);
+    }
+
+    // Check whether the webpage sent the character 0
+    else if (command == '0') {
+
+      // Turn off the red LED
+      digitalWrite(ledPin, LOW);
+    }
+  }
+
+  // Wait 50 milliseconds before taking another reading
+  delay(50);
+}
+</code></pre>
+
+<h2>Sensor Calibration and Thresholds</h2>
+
+<p>The photoresistor produced readings of approximately 
+650 when uncovered and 180 when covered. I calculated 
+the midpoint as (650 + 180) / 2 = 415 and rounded it 
+to 400 to distinguish between daytime and nighttime.</p>
+
+<p>The capacitive touch sensor produced readings between 
+9 and 29 when untouched and approximately 1025 to 1100 
+when touched. I selected a threshold of 200 because 
+it is sufficiently above the baseline readings and 
+below the observed touch readings.</p>
 <h2>p5.js Code</h2>
 
 <p>The p5.js code uses WebSerial to receive sensor
@@ -136,7 +156,12 @@ with the garden.</p>
   <source src="a6vid.mp4" type="video/mp4">
   Your browser does not support HTML video.
 </video><br>
-
+<p>This video demonstrates bidirectional communication 
+between the Arduino and the p5.js webpage. Covering 
+the photoresistor changes the garden from daytime to 
+nighttime, touching the coin causes the flower to grow, 
+and clicking the Toggle Garden Lamp button controls 
+the physical red LED.</p>
 <h1>AI Usage</h1>
 I used ChatGPT to assist me in writing the Arduino firmware and p5.js code, particularly for reading sensor values, establishing bidirectional serial communication using WebSerial, and controlling the LED through the webpage. I also used AI to troubleshoot Arduino upload errors, inconsistent sensor readings, and serial connection issues. Additionally, I used ChatGPT to brainstorm interaction design ideas for the Digital Garden, including using the photoresistor to transition between day and night, the capacitive touch sensor to control flower growth, and a webpage button to control the physical LED. I independently assembled the circuit, tested the interactions, and calibrated the sensor thresholds based on my observed readings.</body>
 </html>
