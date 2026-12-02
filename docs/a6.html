@@ -25,8 +25,10 @@ The red LED is connected to D11 through a 220 Ω resistor, which limits the curr
     <p><h2>Setup for the circuit</h2></p>
     <img src="a6setup.jpg"/>
     <p>justification for components</p>
-    <img src="calc.png"/>
-    <p>I used a 10kΩ pull-down resistor between the MOSFET Gate and GND to prevent the Gate from floating when the Arduino is starting up or resetting. This keeps the LED strip off until the Arduino sends a control signal. When D9 is HIGH, the current through the 220Ω and 10kΩ resistors is approximately \(5/(220+10000)=0.489\text{ mA}\). The Gate voltage is approximately \(4.89V\), which is sufficient to control the MOSFET for my small LED load.</p>
+    <img src="220.png"/>
+    <h2>voltage divider for photoresistor</h2>
+    <img src="10000.png"/>
+    <p>I selected a 10 kΩ resistor to create a voltage divider with the photoresistor. Assuming a photoresistor resistance of 10 kΩ under intermediate lighting conditions, I aimed for an output voltage of 2.5 V, which corresponds to an analog reading of approximately 512. This allows the sensor readings to increase or decrease as the surrounding light intensity changes. During testing, I observed readings of approximately 650 when the photoresistor was uncovered and 180 when it was covered, confirming that the selected resistor provided a sufficient range to distinguish between light and dark conditions.</p>
     <br><p>I used a 1MΩ resistor between Arduino digital pins D2 and D4 to create the capacitive sensing circuit. The connected coins act as the touch electrode. I chose a 1MΩ resistor because the lecture recommends this value for capacitive touch sensing. Its high resistance allows the sensor to detect small changes in capacitance when a person touches the coins.The resistor provides enough sensitivity to detect direct touch without making the sensor overly sensitive. Higher resistance values, such as 10MΩ or 40MΩ, can detect touch from farther away, but may also make the sensor more sensitive and slower to respond.</p>
     <p><h2>Code for the Circuit</h2></p>
     <p><br>
@@ -101,10 +103,40 @@ void loop() {<br>
   delay(50);<br>
 }<br>
 </p><br>
+<h2>p5.js Code</h2>
+
+<p>The p5.js code uses WebSerial to receive sensor
+readings from the Arduino. These readings control
+the garden's lighting and flower growth. The webpage
+also sends commands to control the physical LED.</p>
+
+<a href="garden/sketch.js" target="_blank">
+  View p5.js Source Code
+</a>
+<h2>Interactive Digital Garden</h2>
+
+<p>Connect the Arduino using Google Chrome and
+click the Connect Arduino button to interact
+with the garden.</p>
+
+<a href="garden/index.html" target="_blank">
+  Launch Interactive Digital Garden
+</a>
+<h1>before connecting arduino</h1>
+<img src="Screenshot 2026-12-01 at 11.09.58 PM.png" />
+<h1>after connecting arduino and touching the coin</h1>
+<img src="Screenshot 2026-12-01 at 11.10.23 PM.png" />
+<h1>after connecting arduino and cliking on toggle garden lamp that lights LED</h1>
+<img src="Screenshot 2026-12-01 at 11.11.10 PM.png" />
+<h1>after connecting arduino and the photoresistor is covered</h1>
+<img src="Screenshot 2026-12-01 at 11.10.58 PM.png" />
 <h3>Demonstration</h3><br>
 <br>
 <video controls width="640" preload="metadata">
   <source src="a6vid.mp4" type="video/mp4">
   Your browser does not support HTML video.
 </video><br>
-    
+
+<h1>AI Usage</h1>
+I used ChatGPT to assist me in writing the Arduino firmware and p5.js code, particularly for reading sensor values, establishing bidirectional serial communication using WebSerial, and controlling the LED through the webpage. I also used AI to troubleshoot Arduino upload errors, inconsistent sensor readings, and serial connection issues. Additionally, I used ChatGPT to brainstorm interaction design ideas for the Digital Garden, including using the photoresistor to transition between day and night, the capacitive touch sensor to control flower growth, and a webpage button to control the physical LED. I independently assembled the circuit, tested the interactions, and calibrated the sensor thresholds based on my observed readings.</body>
+</html>
