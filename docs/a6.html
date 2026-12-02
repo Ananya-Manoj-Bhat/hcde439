@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, maximum-scale=1.0" />
+
+    <title>Ananya Bhat's HCDE 439 Physical Computing Page!</title>
+
+    <link href="style.css" rel="stylesheet" type="text/css" />
+  </head>
+  <body>
+    <h1>Ananya Bhat's Assignment 6!</h1>
+    <div class="header">
+      <img src="a6setup.jpg" />
+    <br>
+      <p><h2>Documentation for Assignment 6</h2></p>
+    </div>
+    <p><h2>Schematic for the circuit</h2></p>
+    <img src="a6dia.png"/>
+    <p>The circuit consists of two input devices, a photoresistor and a capacitive touch sensor, and one output device, a red LED. The photoresistor is connected to A0 using a 10 kΩ resistor to create a voltage divider that allows the Arduino to measure changes in light intensity.
+
+The capacitive touch sensor uses a metal coin connected to D2, with a 1 MΩ resistor between D2 and D4. The high resistance allows the Arduino to detect changes in capacitance when the coin is touched.
+
+The red LED is connected to D11 through a 220 Ω resistor, which limits the current flowing through the LED and protects it from damage. All components requiring a ground connection share a common ground.</p>
+    <p><h2>Setup for the circuit</h2></p>
+    <img src="a6setup.jpg"/>
+    <p>justification for components</p>
+    <img src="calc.png"/>
+    <p>I used a 10kΩ pull-down resistor between the MOSFET Gate and GND to prevent the Gate from floating when the Arduino is starting up or resetting. This keeps the LED strip off until the Arduino sends a control signal. When D9 is HIGH, the current through the 220Ω and 10kΩ resistors is approximately \(5/(220+10000)=0.489\text{ mA}\). The Gate voltage is approximately \(4.89V\), which is sufficient to control the MOSFET for my small LED load.</p>
+    <br><p>I used a 1MΩ resistor between Arduino digital pins D2 and D4 to create the capacitive sensing circuit. The connected coins act as the touch electrode. I chose a 1MΩ resistor because the lecture recommends this value for capacitive touch sensing. Its high resistance allows the sensor to detect small changes in capacitance when a person touches the coins.The resistor provides enough sensitivity to detect direct touch without making the sensor overly sensitive. Higher resistance values, such as 10MΩ or 40MΩ, can detect touch from farther away, but may also make the sensor more sensitive and slower to respond.</p>
+    <p><h2>Code for the Circuit</h2></p>
+    <p><br>
+// Include the library for capacitive touch sensing<br>
+#include <CapacitiveSensor.h><br>
+<br>
+// Set D4 as the sending pin and D2 as the receiving pin<br>
+CapacitiveSensor touchSensor = CapacitiveSensor(4, 2);<br>
+<br>
+// Assign analog pin A0 to the photoresistor<br>
+const int photoPin = A0;<br>
+<br>
+// Assign digital pin 11 to the red LED<br>
+const int ledPin = 11;<br>
+<br>
+// Set up the Arduino<br>
+void setup() {<br>
+<br>
+  // Start serial communication at 9600 bits per second<br>
+  Serial.begin(9600);<br>
+<br>
+  // Configure the LED pin as an output<br>
+  pinMode(ledPin, OUTPUT);<br>
+<br>
+  // Keep the LED off initially<br>
+  digitalWrite(ledPin, LOW);<br>
+<br>
+  // Disable automatic recalibration of the touch sensor<br>
+  touchSensor.set_CS_AutocaL_Millis(0xFFFFFFFF);<br>
+}<br>
+<br><br>
+// Continuously read sensors and receive commands<br>
+void loop() {<br>
+<br>
+  // Read the photoresistor value between 0 and 1023<br>
+  int lightValue = analogRead(photoPin);<br>
+<br>
+  // Measure capacitive touch using 30 samples<br>
+  long touchValue = touchSensor.capacitiveSensor(30);<br>
+<br>
+  // Send the photoresistor reading<br>
+  Serial.print(lightValue);<br>
+<br>
+  // Separate the two sensor readings with a comma<br>
+  Serial.print(",");<br>
+<br>
+  // Send the touch reading and end the line<br>
+  Serial.println(touchValue);<br>
+<br>
+  // Check whether the webpage has sent any data<br>
+  while (Serial.available() > 0) {<br>
+<br>
+    // Read the incoming character<br>
+    char command = Serial.read();<br>
+<br>
+    // Check whether the webpage sent the character 1<br>
+    if (command == '1') {<br>
+<br>
+      // Turn on the red LED<br>
+      digitalWrite(ledPin, HIGH);<br>
+    }<br>
+<br>
+    // Check whether the webpage sent the character 0<br>
+    else if (command == '0') {<br>
+<br>
+      // Turn off the red LED<br>
+      digitalWrite(ledPin, LOW);<br>
+    }<br>
+  }<br>
+<br>
+  // Wait 50 milliseconds before taking another reading<br>
+  delay(50);<br>
+}<br>
+</p><br>
+<h3>Demonstration</h3><br>
+<br>
+<video controls width="640" preload="metadata">
+  <source src="a6vid.mp4" type="video/mp4">
+  Your browser does not support HTML video.
+</video><br>
+    
