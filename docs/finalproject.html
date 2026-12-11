@@ -1,0 +1,1043 @@
+
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, maximum-scale=1.0" />
+
+    <title>Ananya Bhat's HCDE 439 Final Project - StudyGlow</title>
+
+    <link href="style.css" rel="stylesheet" type="text/css" />
+  </head>
+
+  <body>
+
+    <h1>Final Project: StudyGlow</h1>
+
+    <h2>An Interactive Desk Lamp</h2>
+
+    <div class="header">
+      <img src="studyglow.jpg" width="450" 
+      alt="Final StudyGlow desk lamp prototype" />
+
+      <p>
+        StudyGlow is an interactive desk lamp that automatically
+        adjusts its brightness based on the surrounding light
+        and allows users to manually control the direction of
+        the light using a potentiometer.
+      </p>
+    </div>
+
+    <hr>
+
+    <!-- PROJECT OVERVIEW -->
+
+    <h2>1. Project Overview</h2>
+
+    <h3>What is StudyGlow?</h3>
+
+    <p>
+      StudyGlow is a desk lamp that combines automatic and manual
+      interactions to create an adaptable lighting experience.
+      The lamp uses a photoresistor to detect the amount of light
+      in the surrounding environment and automatically adjusts
+      the brightness of an LED strip. A potentiometer allows
+      the user to control the horizontal rotation of the lamp
+      head through a servo motor.
+    </p>
+
+    <h3>Why did I build it?</h3>
+
+    <p>
+      As a student, I spend a lot of time studying and working
+      at my desk under different lighting conditions. I wanted
+      to create a lamp that could adapt to changes in the
+      surrounding light without requiring the user to constantly
+      adjust its brightness. At the same time, I wanted the user
+      to have control over the direction of the light depending
+      on where they were working.
+    </p>
+
+    <p>
+      My goal was to combine the different physical computing
+      concepts that I learned throughout this quarter into a
+      functional everyday product.
+    </p>
+
+    <h3>How does it work?</h3>
+
+    <ul>
+      <li>
+        When the surrounding environment becomes darker, the
+        LED strip increases in brightness.
+      </li>
+
+      <li>
+        When the surrounding environment becomes brighter, the
+        LED strip decreases in brightness.
+      </li>
+
+      <li>
+        Turning the potentiometer controls the angle of the
+        servo motor, which changes the direction of the lamp head.
+      </li>
+    </ul>
+
+    <h3>Final Product Demo</h3>
+
+    <h4>Automatic Brightness Adjustment</h4>
+
+    <video width="500" controls playsinline preload="metadata">
+      <source src="brightness-demo.mp4" type="video/mp4">
+      Your browser does not support the video tag.
+    </video>
+
+    <p>
+      This video demonstrates the automatic brightness adjustment
+      of the LED strip in response to changes in the light
+      detected by the photoresistor.
+    </p>
+
+    <h4>Manual Directional Control</h4>
+
+    <video width="500" controls playsinline preload="metadata">
+      <source src="rotation-demo.mp4" type="video/mp4">
+      Your browser does not support the video tag.
+    </video>
+
+    <p>
+      This video documents the directional control interaction
+      using the potentiometer and servo motor.
+    </p>
+
+    <hr>
+
+    <!-- TECHNICAL IMPLEMENTATION -->
+
+    <h2>2. Technical Implementation</h2>
+
+    <p>
+      The project uses an Arduino Uno to process two analog
+      inputs and control two different outputs. The photoresistor
+      controls the brightness of the LED strip, while the
+      potentiometer controls the position of the servo motor.
+    </p>
+
+    <h3>Bill of Materials (BoM)</h3>
+
+    <table border="1" cellpadding="8" cellspacing="0">
+      <tr>
+        <th>Component</th>
+        <th>Quantity</th>
+        <th>Purpose</th>
+      </tr>
+
+      <tr>
+        <td>Arduino Uno</td>
+        <td>1</td>
+        <td>Processes inputs and controls outputs</td>
+      </tr>
+
+      <tr>
+        <td>830 tie-point breadboard</td>
+        <td>1</td>
+        <td>Connects electronic components</td>
+      </tr>
+
+      <tr>
+        <td>Photoresistor</td>
+        <td>1</td>
+        <td>Detects ambient light intensity</td>
+      </tr>
+
+      <tr>
+        <td>Potentiometer</td>
+        <td>1</td>
+        <td>Provides manual directional control</td>
+      </tr>
+
+      <tr>
+        <td>SG90 servo motor</td>
+        <td>1</td>
+        <td>Rotates the lamp head</td>
+      </tr>
+
+      <tr>
+        <td>12V LED strip</td>
+        <td>1</td>
+        <td>Provides adjustable lighting</td>
+      </tr>
+
+      <tr>
+        <td>IRLZ44N MOSFET</td>
+        <td>1</td>
+        <td>Controls current through the LED strip</td>
+      </tr>
+
+      <tr>
+        <td>10k ohm resistor</td>
+        <td>2</td>
+        <td>Voltage divider and MOSFET gate pull-down</td>
+      </tr>
+
+      <tr>
+        <td>220 ohm resistor</td>
+        <td>1</td>
+        <td>Limits transient current into the MOSFET gate</td>
+      </tr>
+
+      <tr>
+        <td>12V DC power adapter</td>
+        <td>1</td>
+        <td>Powers the LED strip</td>
+      </tr>
+
+      <tr>
+        <td>USB cable</td>
+        <td>1</td>
+        <td>Programs and powers the Arduino</td>
+      </tr>
+
+      <tr>
+        <td>Jumper wires</td>
+        <td>As needed</td>
+        <td>Connects electronic components</td>
+      </tr>
+
+      <tr>
+        <td>3 mm plywood</td>
+        <td>As needed</td>
+        <td>Laser-cut physical structure</td>
+      </tr>
+
+      <tr>
+        <td>Cardboard</td>
+        <td>As needed</td>
+        <td>Lightweight lamp head support</td>
+      </tr>
+
+      <tr>
+        <td>Adhesive and mounting materials</td>
+        <td>As needed</td>
+        <td>Physical assembly</td>
+      </tr>
+    </table>
+
+    <h3>Circuit Schematic</h3>
+
+    <img src="StudyGlow_schematic.png" width="800"
+    alt="Circuit schematic showing the Arduino, photoresistor,
+    potentiometer, MOSFET, LED strip and servo motor" />
+
+    <p>
+      The schematic shows the connections between the Arduino,
+      the two input devices, and the two output devices.
+      The LED strip is powered by an external 12V power supply
+      and controlled through an IRLZ44N MOSFET.
+      The Arduino and external power supply share a common ground.
+    </p>
+
+    <h3>Physical Circuit</h3>
+
+    <img src="studyglow-circuit.jpg" width="550"
+    alt="Breadboard circuit and electronic components" />
+
+    <p>
+      The circuit was initially assembled and tested on a
+      breadboard before being integrated into the physical
+      structure of the lamp.
+    </p>
+
+    <h3>Arduino Pin Connections</h3>
+
+    <table border="1" cellpadding="8" cellspacing="0">
+      <tr>
+        <th>Arduino Pin</th>
+        <th>Component</th>
+        <th>Function</th>
+      </tr>
+
+      <tr>
+        <td>A0</td>
+        <td>Photoresistor voltage divider</td>
+        <td>Reads ambient light intensity</td>
+      </tr>
+
+      <tr>
+        <td>A1</td>
+        <td>Potentiometer middle pin</td>
+        <td>Reads the knob position</td>
+      </tr>
+
+      <tr>
+        <td>D5</td>
+        <td>MOSFET gate through 220 ohm resistor</td>
+        <td>Controls LED brightness using PWM</td>
+      </tr>
+
+      <tr>
+        <td>D9</td>
+        <td>Servo signal wire</td>
+        <td>Controls servo angle</td>
+      </tr>
+
+      <tr>
+        <td>5V</td>
+        <td>Photoresistor and potentiometer</td>
+        <td>Provides power to the input devices</td>
+      </tr>
+
+      <tr>
+        <td>GND</td>
+        <td>Common ground rail</td>
+        <td>Provides a shared voltage reference</td>
+      </tr>
+    </table>
+
+    <h3>Input 1: Photoresistor</h3>
+
+    <p>
+      The photoresistor detects changes in the amount of light
+      in the surrounding environment. Its resistance decreases
+      when exposed to more light and increases when the
+      environment becomes darker.
+    </p>
+
+    <p>
+      I connected the photoresistor with a 10k ohm resistor
+      to form a voltage divider. The Arduino reads the voltage
+      at the junction between the photoresistor and the resistor
+      through analog pin A0.
+    </p>
+
+    <h4>Wiring</h4>
+
+    <ul>
+      <li>First photoresistor leg connects to 5V.</li>
+
+      <li>
+        Second photoresistor leg connects to A0 and one end
+        of the 10k ohm resistor.
+      </li>
+
+      <li>
+        The other end of the 10k ohm resistor connects to GND.
+      </li>
+    </ul>
+
+    <h4>Voltage Divider Calculation</h4>
+
+    <p>
+      The voltage divider equation is:
+    </p>
+
+    <p>
+      Vout = Vin x R2 / (R1 + R2)
+    </p>
+
+    <p>
+      Vin = 5V<br>
+      R1 = Resistance of the photoresistor<br>
+      R2 = 10,000 ohms
+    </p>
+
+    <p>
+      For example, if the resistance of the photoresistor
+      is 10k ohms:
+    </p>
+
+    <p>
+      Vout = 5 x 10,000 / (10,000 + 10,000)
+      <br>
+      Vout = 2.5V
+    </p>
+
+    <p>
+      The Arduino converts this voltage into an analog reading
+      between 0 and 1023. A voltage of 2.5V corresponds to an
+      analog reading of approximately 512.
+    </p>
+
+    <h4>Sensor Calibration</h4>
+
+    <p>
+      I used the Serial Monitor to observe the photoresistor
+      readings under different lighting conditions. I used
+      approximately 180 and 650 as the lower and upper
+      calibration values in my code.
+    </p>
+
+    <p>
+      These readings are mapped to PWM values between 255 and 0.
+      This creates an inverse relationship between ambient
+      light intensity and LED brightness.
+    </p>
+
+    <table border="1" cellpadding="8" cellspacing="0">
+      <tr>
+        <th>Photoresistor Reading</th>
+        <th>PWM Value</th>
+        <th>LED Brightness</th>
+      </tr>
+
+      <tr>
+        <td>180</td>
+        <td>255</td>
+        <td>Maximum</td>
+      </tr>
+
+      <tr>
+        <td>415</td>
+        <td>128 approximately</td>
+        <td>Approximately 50% duty cycle</td>
+      </tr>
+
+      <tr>
+        <td>650</td>
+        <td>0</td>
+        <td>Off</td>
+      </tr>
+    </table>
+
+    <h3>Input 2: Potentiometer</h3>
+
+    <p>
+      The potentiometer provides manual control over the
+      direction of the lamp. It acts as an adjustable voltage
+      divider, producing a voltage between 0V and 5V depending
+      on the position of the knob.
+    </p>
+
+    <h4>Wiring</h4>
+
+    <ul>
+      <li>One outer pin connects to 5V.</li>
+      <li>The middle pin connects to Arduino A1.</li>
+      <li>The other outer pin connects to GND.</li>
+    </ul>
+
+    <p>
+      The Arduino reads values between 0 and 1023 from the
+      potentiometer and maps them to servo angles between
+      30 and 150 degrees.
+    </p>
+
+    <p>
+      I limited the range of movement to avoid excessive
+      rotation and reduce the possibility of the wires
+      interfering with the movement of the lamp head.
+    </p>
+
+    <h3>Output 1: LED Strip and MOSFET</h3>
+
+    <p>
+      I used a 12V LED strip as the light source for my lamp.
+      Since the Arduino cannot directly provide the voltage
+      and current required by the LED strip, I used an
+      IRLZ44N N-channel MOSFET as an electronic switch.
+    </p>
+
+    <p>
+      The Arduino sends a PWM signal through digital pin D5
+      to the gate of the MOSFET. The MOSFET switches the
+      current through the LED strip rapidly, allowing its
+      average brightness to be adjusted.
+    </p>
+
+    <h4>Wiring</h4>
+
+    <ul>
+      <li>
+        Arduino D5 connects to the MOSFET gate through
+        a 220 ohm resistor.
+      </li>
+
+      <li>
+        A 10k ohm resistor connects the MOSFET gate to GND.
+      </li>
+
+      <li>
+        The MOSFET drain connects to the negative terminal
+        of the LED strip.
+      </li>
+
+      <li>The MOSFET source connects to GND.</li>
+
+      <li>
+        The positive terminal of the LED strip connects
+        to the positive terminal of the 12V adapter.
+      </li>
+
+      <li>
+        The negative terminal of the 12V adapter connects
+        to the common ground.
+      </li>
+    </ul>
+
+    <h4>Resistor Selection</h4>
+
+    <p>
+      I used a 220 ohm resistor between the Arduino output
+      pin and the MOSFET gate to limit transient current
+      when the gate is charging and discharging.
+    </p>
+
+    <p>
+      Using Ohm's law, the approximate initial current
+      through the resistor when the output switches high is:
+    </p>
+
+    <p>
+      I = V / R
+      <br>
+      I = 5 / 220
+      <br>
+      I = 0.0227 A
+      <br>
+      I = 22.7 mA
+    </p>
+
+    <p>
+      This is an idealized estimate of the brief initial
+      charging current, not a continuous gate current.
+      The MOSFET gate behaves like a capacitive load.
+    </p>
+
+    <p>
+      The 10k ohm pull-down resistor keeps the MOSFET gate
+      at a low voltage when the Arduino is not actively
+      driving it. This prevents the gate from floating
+      and unintentionally turning on the LED strip.
+    </p>
+
+    <h3>Output 2: Servo Motor</h3>
+
+    <p>
+      I used an SG90 servo motor to control the horizontal
+      rotation of the lamp head. The servo is mounted at
+      the top of the stationary neck of the lamp.
+    </p>
+
+    <h4>Wiring</h4>
+
+    <ul>
+      <li>Orange signal wire connects to Arduino D9.</li>
+      <li>Red power wire connects to a 5V supply.</li>
+      <li>Brown ground wire connects to common GND.</li>
+    </ul>
+
+    <p>
+      The servo uses the Arduino Servo library to move to
+      a specified angle. The angle is determined by the
+      position of the potentiometer.
+    </p>
+
+    <p>
+      A separate regulated 5V power supply can be used to
+      improve the reliability of the servo motor, especially
+      when it is moving under a mechanical load. Its ground
+      must be connected to the Arduino ground.
+    </p>
+
+    <h3>Power Supply and Pin Selection</h3>
+
+    <p>
+      The Arduino and input devices operate at 5V, while
+      the LED strip requires an external 12V supply.
+      All parts of the circuit share a common ground.
+      The 12V supply is not connected directly to the
+      Arduino 5V pin or the servo motor.
+    </p>
+
+    <p>
+      I selected digital pin D5 for LED brightness control
+      because the Servo library uses Timer1 on the Arduino
+      Uno, which interferes with PWM functionality on
+      pins D9 and D10. Using D5 allows PWM brightness
+      control and servo control to operate together.
+    </p>
+
+    <hr>
+
+    <!-- ARDUINO CODE -->
+
+    <h2>3. Arduino Code</h2>
+
+    <p>
+      The code reads both analog inputs, maps their values
+      to the appropriate output ranges, and continuously
+      updates the LED brightness and servo position.
+      I also used the Serial Monitor to observe sensor
+      readings and troubleshoot the circuit.
+    </p>
+
+    <pre><code>
+// Include the Servo library to control the servo motor
+#include &lt;Servo.h&gt;
+
+// Create a servo object
+Servo lampServo;
+
+// Define the Arduino pin connections
+const int photoPin = A0;
+const int potPin = A1;
+const int ledPin = 5;
+const int servoPin = 9;
+
+void setup() {
+
+  // Initialize serial communication for debugging
+  Serial.begin(9600);
+
+  // Set the MOSFET control pin as an output
+  pinMode(ledPin, OUTPUT);
+
+  // Initially turn off the LED strip
+  analogWrite(ledPin, 0);
+
+  // Attach the servo motor to digital pin 9
+  lampServo.attach(servoPin);
+
+  // Set the initial servo position to 90 degrees
+  lampServo.write(90);
+}
+
+void loop() {
+
+  // Read the light sensor
+  int lightValue = analogRead(photoPin);
+
+  // Map ambient light readings to LED brightness
+  // Lower light readings produce higher brightness
+  int brightness = map(lightValue, 180, 650, 255, 0);
+
+  // Keep the brightness within the valid PWM range
+  brightness = constrain(brightness, 0, 255);
+
+  // Send the PWM signal to the MOSFET
+  analogWrite(ledPin, brightness);
+
+  // Read the potentiometer
+  int potValue = analogRead(potPin);
+
+  // Map the potentiometer reading to a servo angle
+  int angle = map(potValue, 0, 1023, 30, 150);
+
+  // Move the servo to the calculated angle
+  lampServo.write(angle);
+
+  // Display readings in Serial Monitor
+  Serial.print("Light: ");
+  Serial.print(lightValue);
+
+  Serial.print(" | Brightness: ");
+  Serial.print(brightness);
+
+  Serial.print(" | Potentiometer: ");
+  Serial.print(potValue);
+
+  Serial.print(" | Angle: ");
+  Serial.println(angle);
+
+  // Wait 50 milliseconds before updating the readings
+  delay(50);
+}
+    </code></pre>
+
+    <h3>Code Explanation</h3>
+
+    <h4>Automatic Brightness Control</h4>
+
+    <pre><code>
+int lightValue = analogRead(photoPin);
+
+int brightness = map(lightValue, 180, 650, 255, 0);
+
+brightness = constrain(brightness, 0, 255);
+
+analogWrite(ledPin, brightness);
+    </code></pre>
+
+    <p>
+      The analogRead() function reads the voltage from the
+      photoresistor circuit. The map() function converts the
+      calibrated sensor readings into PWM brightness values.
+      The constrain() function ensures that the brightness
+      remains within the valid range of 0 to 255.
+    </p>
+
+    <p>
+      Finally, analogWrite() sends the PWM signal to the
+      MOSFET, which controls the LED strip.
+    </p>
+
+    <h4>Manual Directional Control</h4>
+
+    <pre><code>
+int potValue = analogRead(potPin);
+
+int angle = map(potValue, 0, 1023, 30, 150);
+
+lampServo.write(angle);
+    </code></pre>
+
+    <p>
+      The Arduino reads the position of the potentiometer
+      and converts the analog reading into an angle between
+      30 and 150 degrees. The Servo library then moves the
+      servo motor to the corresponding position.
+    </p>
+
+    <h4>Serial Monitor and Debugging</h4>
+
+    <p>
+      I printed the light intensity, LED brightness,
+      potentiometer reading, and servo angle to the Serial
+      Monitor. This allowed me to observe how the inputs
+      affected the outputs and identify problems in the circuit.
+    </p>
+
+    <hr>
+
+    <!-- DESIGN AND FABRICATION PROCESS -->
+
+    <h2>4. Design and Fabrication Process</h2>
+
+    <h3>Step 1: Ideation</h3>
+
+    <p>
+      I wanted to create a product that would be useful in
+      my everyday life while combining multiple concepts
+      from the assignments completed throughout this quarter.
+    </p>
+
+    <p>
+      I decided to create a desk lamp because it allowed me
+      to combine light sensing, PWM, MOSFET control, analog
+      inputs, and servo movement into one product.
+    </p>
+
+    <p>
+      I divided the product into two main interactions:
+      automatic brightness adjustment and manual directional
+      control. This helped me identify the electronic
+      components required for the project.
+    </p>
+
+    <h3>Step 2: Circuit Prototyping</h3>
+
+    <p>
+      I began by assembling the circuit on a breadboard.
+      I used the knowledge from my previous assignments
+      involving photoresistors, servo motors, and MOSFETs
+      to create the two interactions.
+    </p>
+
+    <p>
+      I first worked on getting the electronic components
+      to function correctly before integrating them into
+      the physical structure.
+    </p>
+
+    <img src="studyglow-circuit.jpg" width="500"
+    alt="Electronic components assembled on a breadboard" />
+
+    <h3>Step 3: Programming and Calibration</h3>
+
+    <p>
+      After assembling the circuit, I programmed the Arduino
+      to read the two inputs and control the two outputs.
+      I used the Serial Monitor to understand the range of
+      readings from the photoresistor and potentiometer.
+    </p>
+
+    <p>
+      I mapped the photoresistor readings to an inverse
+      brightness range and limited the servo rotation
+      to between 30 and 150 degrees.
+    </p>
+
+    <h3>Step 4: Physical Design</h3>
+
+    <p>
+      Once I had established the electronic interactions,
+      I began designing the physical structure of the lamp.
+      I wanted the breadboard and electronic components
+      to be integrated into the product rather than
+      remaining as a separate circuit on the table.
+    </p>
+
+    <p>
+      I divided the physical structure into three main parts:
+    </p>
+
+    <ul>
+      <li>
+        A base that houses the breadboard and electronic
+        components.
+      </li>
+
+      <li>
+        A stationary vertical neck that supports the
+        lamp head and provides space for routing wires.
+      </li>
+
+      <li>
+        A lightweight rotating lamp head that holds the
+        LED strip and attaches to the servo motor.
+      </li>
+    </ul>
+
+    <h3>Step 5: Laser Cutting and Fabrication</h3>
+
+    <p>
+      I designed the physical components using Cuttle and
+      fabricated the structure using laser cutting.
+      I used plywood for the main structure and lightweight
+      material for the rotating lamp head to reduce the
+      load placed on the servo motor.
+    </p>
+
+    <p>
+      During fabrication, I had to consider the size of
+      the breadboard, the placement of the servo motor,
+      the height of the lamp, and the routing of wires
+      between the base and the lamp head.
+    </p>
+
+    <h3>Step 6: Final Assembly</h3>
+
+    <img src="studyglow-assembly.jpg" width="450"
+    alt="Assembled StudyGlow lamp showing the neck and base" />
+
+    <p>
+      After fabricating the structure, I integrated the
+      breadboard into the base and positioned the servo
+      motor at the top of the neck. I attached the LED
+      strip to the lightweight lamp head and routed its
+      wires towards the base.
+    </p>
+
+    <p>
+      Integrating the electronic components into the
+      physical structure introduced additional challenges,
+      especially in terms of wire management, accessibility,
+      and the movement of the servo motor.
+    </p>
+
+    <h3>Final Prototype</h3>
+
+    <img src="studyglow.jpg" width="400"
+    alt="Final StudyGlow prototype" />
+
+    <img src="studyglow-lit.jpg" width="400"
+    alt="StudyGlow LED strip illuminated during testing" />
+
+    <hr>
+
+    <!-- CHALLENGES -->
+
+    <h2>5. Challenges and Troubleshooting</h2>
+
+    <h3>Arduino Upload Issues</h3>
+
+    <p>
+      One of the first challenges I encountered was uploading
+      the Arduino code from my laptop. I repeatedly received
+      an error stating that the programmer was not responding.
+    </p>
+
+    <p>
+      I tried restarting my laptop, reinstalling the Arduino
+      IDE, reinstalling the Arduino board package, and testing
+      a simple Blink program with the circuit disconnected.
+      However, the problem continued.
+    </p>
+
+    <p>
+      I eventually tried uploading the code using a friend's
+      laptop, which worked successfully. This allowed me to
+      continue developing and testing my project.
+    </p>
+
+    <h3>Photoresistor Calibration and Wiring</h3>
+
+    <p>
+      Another challenge I encountered was that the photoresistor
+      was continuously returning a value of 1023. As a result,
+      the LED brightness remained at zero regardless of the
+      surrounding lighting conditions.
+    </p>
+
+    <pre><code>
+Light: 1023 | Brightness: 0 | Potentiometer: 529 | Angle: 92
+    </code></pre>
+
+    <p>
+      I used the Serial Monitor to identify that the problem
+      was related to the light sensor input rather than the
+      brightness mapping in my code.
+    </p>
+
+    <p>
+      I checked the voltage divider connections and isolated
+      the analog input to troubleshoot the problem. After
+      correcting the circuit connections, I was able to get
+      the automatic brightness interaction working.
+    </p>
+
+    <h3>Integrating the Servo Motor</h3>
+
+    <p>
+      Although the servo motor worked during the initial
+      breadboard testing, I encountered additional issues
+      with its movement after integrating it into the
+      physical structure.
+    </p>
+
+    <p>
+      This made me consider factors such as the weight of
+      the lamp head, the placement of wires, the reliability
+      of the electrical connections, and the amount of
+      power available to the servo motor.
+    </p>
+
+    <p>
+      I realized that testing an electronic component on
+      its own does not necessarily guarantee that it will
+      function in the same way after being integrated into
+      a physical product.
+    </p>
+
+    <hr>
+
+    <!-- REFLECTION -->
+
+    <h2>6. Lessons Learned and Future Improvements</h2>
+
+    <p>
+      My biggest lesson from this project was that getting
+      a circuit to work on a breadboard is very different
+      from integrating it into a physical product.
+    </p>
+
+    <p>
+      Even though both interactions worked during the initial
+      circuit testing, I faced additional challenges during
+      assembly, especially with wire management, the placement
+      of components, and the movement of the servo motor.
+    </p>
+
+    <p>
+      I also realized that troubleshooting becomes much harder
+      once all the components are assembled and the connections
+      are less accessible.
+    </p>
+
+    <p>
+      If I were to create another iteration of StudyGlow,
+      I would make the following improvements:
+    </p>
+
+    <ul>
+      <li>
+        Plan the placement of the electronic components
+        before designing and fabricating the enclosure.
+      </li>
+
+      <li>
+        Create a more accessible enclosure to make
+        troubleshooting and maintenance easier.
+      </li>
+
+      <li>
+        Improve wire management and provide enough slack
+        for the rotating lamp head.
+      </li>
+
+      <li>
+        Develop a more secure mounting mechanism for
+        the servo motor.
+      </li>
+
+      <li>
+        Use a dedicated regulated 5V power supply
+        for more reliable servo operation.
+      </li>
+
+      <li>
+        Use a suitable heat-dissipating LED mounting
+        surface for a more durable final product.
+      </li>
+
+      <li>
+        Add sensor smoothing to reduce sudden changes
+        in LED brightness.
+      </li>
+    </ul>
+
+    <p>
+      Overall, this project taught me the importance of
+      designing and testing electronics and physical
+      structures together rather than treating them as
+      two separate processes. It also helped me understand
+      how the different physical computing concepts I
+      learned throughout the quarter could be combined
+      into a single interactive product.
+    </p>
+
+    <hr>
+
+    <h2>7. References</h2>
+
+    <ul>
+      <li>
+        <a href="https://docs.arduino.cc/language-reference/en/functions/analog-io/analogRead/">
+          Arduino analogRead() Documentation
+        </a>
+      </li>
+
+      <li>
+        <a href="https://docs.arduino.cc/language-reference/en/functions/analog-io/analogWrite/">
+          Arduino analogWrite() Documentation
+        </a>
+      </li>
+
+      <li>
+        <a href="https://docs.arduino.cc/language-reference/en/functions/math/map/">
+          Arduino map() Documentation
+        </a>
+      </li>
+
+      <li>
+        <a href="https://docs.arduino.cc/libraries/servo/">
+          Arduino Servo Library
+        </a>
+      </li>
+
+      <li>
+        <a href="https://cuttle.xyz/">
+          Cuttle - Digital Fabrication Design Tool
+        </a>
+      </li>
+    </ul>
+
+    <h3>AI Usage</h3>
+
+    <p>
+      I used ChatGPT to assist with Arduino programming,
+      circuit troubleshooting, schematic preparation,
+      presentation preparation, and organizing my final
+      project documentation in HTML. I assembled, fabricated,
+      and tested the physical prototype and used the Serial
+      Monitor to troubleshoot its functionality.
+    </p>
+
+    <hr>
+
+    <p>
+      <a href="index.html">Back to Homepage</a>
+    </p>
+
+  </body>
+</html>
